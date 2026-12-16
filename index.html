@@ -220,7 +220,7 @@ let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('flrate1')||'{}'))}catch(e){S=structuredClone(DEF)}
 if(!S.sr)S.sr={ss304:'',ss316:'',ms:''};if(num0(S.scrap)){for(const k in S.sr)if(S.sr[k]==='')S.sr[k]=S.scrap;S.scrap=0}
 function num0(v){const n=parseFloat(v);return isFinite(n)?n:0}
-const save=()=>{try{localStorage.setItem('flrate1',JSON.stringify(S))}catch(e){}};
+const save=()=>{S.ts=Date.now();try{localStorage.setItem('flrate1',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const r1=x=>Math.round(x*10)/10;

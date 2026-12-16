@@ -84,8 +84,14 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;
 .m1{background:var(--em);color:#fff}.m2{background:#ffd6e0;color:#0b0b0b}.m3{background:#0b0b0b;color:#fff}
 .dim{margin-top:12px;font-size:14px;color:var(--mute)}
 .dim b{color:var(--ink)}
+.ask{margin-bottom:14px}.askr{display:flex;gap:8px}.askr button{background:var(--blk);color:#fff;flex:none}
+.raw{margin-top:16px}.raw h3{font-size:20px;margin-bottom:6px}
+#raw td,#raw th{font-size:14px;white-space:normal;padding:6px 8px}#raw td:first-child{font-weight:500;color:var(--mute)}#raw td:not(:first-child){white-space:nowrap}
+#raw tr.k td{font-weight:800;color:var(--ink)}#raw tr.f td{font-weight:800;font-size:16px;border-top:2px solid var(--ink)}
 </style>
 <section class="calc"><div class="w">
+  <div class="ask"><label for="ask">Flange lakho — jem ke: 2" #150 · 1.5" table f 12mm · dn50 pn16 · 3" 300# blind</label>
+    <div class="askr"><input id="ask" type="text" autocomplete="off" placeholder='2" #150'><button type="button" id="askGo">Show</button></div><div class="hint" id="askMsg"></div></div>
   <div class="chips" id="chips" role="group" aria-label="Flange standard"></div>
   <div class="cg">
     <div class="form" id="form">
@@ -107,6 +113,7 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;
     <div>
       <div class="res" id="res"></div>
       <div class="dim" id="dim"></div>
+      <div class="raw"><h3>Raw material calculation</h3><div class="scroll"><table id="raw"></table></div></div>
     </div>
   </div>
 </div></section>
@@ -216,12 +223,12 @@ function price(d,m){
   const fin=Math.max(0,Math.PI/4*(d.od**2-d.id**2)-d.n*Math.PI/4*d.h**2);
   const A=S.basis==='sq'?ob*ob:S.basis==='ci'?Math.PI/4*ob*ob:fin;
   const gw=A*d.t*den*1e-6,fw=fin*d.t*den*1e-6;
-  if(rate===''||rate==null||!d.od||!d.t)return{gw,fw,sell:null};
-  let c=gw*num(rate)+gw*num(S.labKg)+num(S.labPc);
-  if(S.basis!=='fi')c-=(gw-fw)*num(S.scrap);
-  let s=c*(1+num(S.mar)/100);
+  const base={gw,fw,A,ob,fin,den,rate:num(rate)};
+  if(rate===''||rate==null||!d.od||!d.t)return Object.assign(base,{sell:null});
+  const mat=gw*num(rate),lk=gw*num(S.labKg),lp=num(S.labPc),sc=S.basis!=='fi'?(gw-fw)*num(S.scrap):0;
+  const c=mat+lk+lp-sc,mg=c*num(S.mar)/100;let s=c+mg;
   s=S.rnd==='up'?Math.ceil(s/10)*10:S.rnd==='near'?Math.round(s/10)*10:Math.round(s*100)/100;
-  return{gw,fw,sell:s};
+  return Object.assign(base,{mat,lk,lp,sc,c,mg,sell:s});
 }
 
 /* chips */
@@ -255,6 +262,7 @@ function calcOut(){
   $('res').innerHTML=MAT.map(m=>{const p=price(d,m);
     return `<div class="mc ${m[3]}"><span class="nm">${m[1]}</span><span class="pr">${p.sell==null?'—':fmt(p.sell)}</span><span class="sm">per piece · ${p.gw.toFixed(2)} kg charged</span>${q>1&&p.sell!=null?`<span class="tot">${q} nos = ${fmt(p.sell*q)}</span>`:''}</div>`}).join('');
   const f=price(d,MAT[0]);
+  rawOut(d);
   $('dim').innerHTML=`<b>${esc(d.sz)}${S.std==='cu'?'':' '+D[S.std].name}</b> · OD ${d.od} · Bore ${d.id} · Thk <b>${d.t}</b> · PCD ${d.pcd} · ${d.n} holes × ${d.h} mm · finished wt (SS304) ${f.fw.toFixed(2)} kg`;
 }
 function rowHTML(i){
@@ -302,6 +310,73 @@ $('copy').addEventListener('click',async()=>{
   const txt=`Flange rate list – ${D[S.std].name}${S.blind?' (Blind)':''}\nRate per piece\n`+rows.join('\n');
   try{await navigator.clipboard.writeText(txt);$('msg').textContent='Rate list copied — paste in WhatsApp or mail.'}catch(e){$('msg').textContent='Copy blocked here — select the table and copy by hand.'}
 });
+
+function rawOut(d){
+  const P=MAT.map(m=>price(d,m)),a=num(S.allow),k=x=>x.toFixed(3)+' kg',R=x=>x==null?'—':'₹'+x.toLocaleString('en-IN',{maximumFractionDigits:2});
+  const ob=r1(d.od+2*a);
+  const blank=S.basis==='sq'?`Square plate ${ob} × ${ob} × ${d.t} mm`:S.basis==='ci'?`Circle blank Ø${ob} × ${d.t} mm`:`Finished: Ø${d.od} − bore Ø${d.id} − ${d.n} holes Ø${d.h}, × ${d.t} mm`;
+  const area=S.basis==='sq'?`${ob} × ${ob} = ${Math.round(P[0].A).toLocaleString('en-IN')} mm²`:`${Math.round(P[0].A).toLocaleString('en-IN')} mm²`;
+  const vol=P[0].A*d.t/1000;
+  const has=P[0].sell!=null||P[1].sell!=null||P[2].sell!=null;
+  const row=(lab,f,cls='')=>`<tr class="${cls}"><td>${lab}</td>${P.map(f).map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  let h=`<thead><tr><th>Step</th>${MAT.map(m=>`<th>${m[1]}</th>`).join('')}</tr></thead><tbody>`;
+  h+=`<tr><td colspan="4">${esc(blank)}${a?` (OD ${d.od} + ${a} mm allowance each side)`:''}</td></tr>`;
+  h+=`<tr><td colspan="4">Area ${area} · Volume ${Math.round(P[0].A).toLocaleString('en-IN')} × ${d.t} = ${vol.toFixed(1)} cm³</td></tr>`;
+  h+=row('Density g/cm³',p=>p.den);
+  h+=row('Raw material weight',p=>k(p.gw),'k');
+  h+=row('Finished weight',p=>k(p.fw));
+  if(S.basis!=='fi')h+=row('Scrap (cut-out, bore, holes)',p=>k(p.gw-p.fw));
+  h+=row('Plate rate ₹/kg',p=>R(p.rate));
+  if(has){
+    h+=row('Material cost (wt × rate)',p=>R(p.mat==null?null:Math.round(p.mat*100)/100),'k');
+    if(num(S.labKg))h+=row(`Labour ${S.labKg} ₹/kg × wt`,p=>R(p.lk==null?null:Math.round(p.lk*100)/100));
+    if(num(S.labPc))h+=row('Labour per piece',p=>R(p.lp));
+    if(num(S.scrap)&&S.basis!=='fi')h+=row(`Less scrap ${S.scrap} ₹/kg`,p=>p.sc==null?'—':'− '+R(Math.round(p.sc*100)/100));
+    h+=row('Cost',p=>R(p.c==null?null:Math.round(p.c*100)/100));
+    if(num(S.mar))h+=row(`Margin ${S.mar}%`,p=>R(p.mg==null?null:Math.round(p.mg*100)/100));
+    h+=row(S.rnd==='up'?'Final rate (rounded up to 10)':S.rnd==='near'?'Final rate (nearest 10)':'Final rate',p=>R(p.sell),'f');
+  }
+  $('raw').innerHTML=h+'</tbody>';
+}
+/* type a flange: 2" #150, 1.5" table f 12mm, dn50 pn16, 3" 300# blind */
+function askParse(q){
+  let t=' '+q.toLowerCase().replace(/[“”″]/g,'"').replace(/inch(es)?|in\b/g,'"').replace(/\s+/g,' ')+' ';
+  let std=null;
+  if(/pn\s*10/.test(t))std='pn10';else if(/pn\s*16/.test(t))std='pn16';
+  else if(/(table|tbl|tb)\s*-?\s*([defh])\b/.test(t))std='t'+t.match(/(table|tbl|tb)\s*-?\s*([defh])\b/)[2].toUpperCase();
+  else if(/#\s*300|300\s*#|class\s*300|cl\s*300|\b300\s*lbs?/.test(t))std='a300';
+  else if(/#\s*150|150\s*#|class\s*150|cl\s*150|\b150\s*lbs?|ansi|asme/.test(t))std='a150';
+  let thk=null;const tm=t.match(/(\d+(?:\.\d+)?)\s*(mm|thk|thick)/)||t.match(/(?:thk|thickness|thick)\s*(\d+(?:\.\d+)?)/);if(tm)thk=parseFloat(tm[1]);
+  t=t.replace(/pn\s*1[06]|#\s*[13][05]0|[13][05]0\s*#|class\s*[13][05]0|(\d+(?:\.\d+)?)\s*(mm|thk|thick)/g,' ');
+  let inch=null,dn=null;
+  const dm=t.match(/dn\s*(\d+)|(\d+)\s*nb/);if(dm)dn=+(dm[1]||dm[2]);
+  if(!dn){let m;
+    if(m=t.match(/(\d+)\s*[- ]\s*(\d)\/(\d)/))inch=+m[1]+m[2]/m[3];
+    else if(m=t.match(/\b(1)([13])\/([24])\b/))inch=1+m[2]/m[3];
+    else if(m=t.match(/\b(\d)\/(\d)/))inch=m[1]/m[2];
+    else if(m=t.match(/(\d+(?:\.\d+)?)\s*"/))inch=+m[1];
+    else if(m=t.match(/\b(\d+(?:\.\d+)?)\b/))inch=+m[1];}
+  const I2DN={0.5:15,0.75:20,1:25,1.25:32,1.5:40,2:50,2.5:65,3:80,4:100,5:125,6:150,8:200,10:250,12:300,14:350,16:400,18:450,20:500,24:600};
+  if(dn==null&&inch!=null){dn=I2DN[inch]??(inch>=15&&inch<=600?inch:null)}
+  return{std,thk,dn,blind:/blind|bl\b/.test(t)};
+}
+const DN2I={15:'1/2"',20:'3/4"',25:'1"',32:'1¼"',40:'1½"',50:'2"',65:'2½"',80:'3"',100:'4"',125:'5"',150:'6"',200:'8"',250:'10"',300:'12"',350:'14"',400:'16"',450:'18"',500:'20"',600:'24"'};
+function askGo(){
+  const q=$('ask').value.trim();if(!q)return;const r=askParse(q);
+  const std=r.std||(S.std==='cu'?'a150':S.std);
+  if(r.dn==null){$('askMsg').textContent='Size samjayi nahi. Jem ke: 2" #150';return}
+  const lab=DN2I[r.dn],rows=D[std].rows;
+  const i=rows.findIndex(x=>x.sz===lab||x.sz.startsWith('DN'+r.dn+' '));
+  if(i<0){$('askMsg').textContent=`${lab||'DN'+r.dn} ${D[std].name} ma nathi.`;return}
+  S.std=std;S.size=i;
+  if(r.blind!==S.blind)S.blind=r.blind;
+  if(r.thk!=null)S.thk[std+'|'+i]=r.thk;
+  save();setupStd();
+  $('askMsg').textContent=`${rows[i].sz} ${D[std].name}${r.blind?' blind':''}${r.thk!=null?' · thk '+r.thk+' mm':''} — niche raw material calculation joyo.`;
+  document.querySelector('.raw').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('askGo').addEventListener('click',askGo);
+$('ask').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askGo()}});
 setupStd();
 /* install on phone and computer */
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}

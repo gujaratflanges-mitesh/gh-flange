@@ -2,101 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Flange rate calculator</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#00a86b">
+<meta name="theme-color" content="#16294d">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flange Rate">
-<meta name="claude:search" content="A flange price calculator: type the plate rate per kg for SS304, SS316 and MS, and it works out each flange's weight and final rate per piece. Covers ANSI #150 and #300, BS 10 Table D, E, F and H, PN10, PN16 and custom flanges, with editable thickness per size. Green, pink and black blocks like a medicine box, with a full size-wise rate list you can copy.">
+<meta name="claude:search" content="A compact flange price calculator: type the plate and scrap rate per kg for SS304, SS316 and MS, and it works out each flange's raw weight, scrap and final rate per piece. Covers ANSI #150 and #300, BS 10 Table D, E, F and H, PN10, PN16 and custom flanges, with editable thickness. Dense business-tool layout with a navy bar, side panel of inputs, rate cards, a step-by-step raw material table and a size-wise rate list.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eafaf2);--em:#00a86b;--emd:light-dark(#007a4e,#3ddc9b);--pk:light-dark(#ffd6e0,#4a2431);--blk:light-dark(#0b0b0b,#000);--mute:light-dark(#5a5a5a,#9cbcad);--line:light-dark(#e4e4e4,#17382a);--card:light-dark(#f5f5f5,#0a2119);--in:light-dark(#fff,#0d281e)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#0d1117);--pan:light-dark(#fff,#161b22);--ink:light-dark(#1b2430,#e6edf3);--mute:light-dark(#687382,#8b949e);--line:light-dark(#dde2e8,#2a313a);--in:light-dark(#fff,#0d1117);--nav:#16294d;--c1:#00875a;--c2:#1f5fa8;--c3:light-dark(#3a3f45,#a9b1ba);--acs:light-dark(#e7f5ee,#10301f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
-.w{max-width:1240px;margin:0 auto;padding:0 16px}
-input,select,button{font:inherit;font-size:16px;color:inherit}
-input,select{background:var(--in);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--em);outline-offset:1px}
-label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
-button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1{margin:0;font-size:15px;font-weight:700}
+.w{max-width:1440px;margin:0 auto;padding:0 12px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%;height:32px;font-size:13.5px}
+input:focus,select:focus{outline:none;border-color:var(--c2);box-shadow:0 0 0 2px light-dark(#cfe0f5,#1d3557)}
+button:focus-visible{outline:2px solid var(--c2);outline-offset:1px}
+label{font-size:11.5px;color:var(--mute);display:block;margin-bottom:2px;font-weight:500}
+button{cursor:pointer;border:0;border-radius:6px;height:32px;padding:0 12px;font-weight:600;font-size:13px}
 .scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+table{border-collapse:collapse;width:100%}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.pt{font-weight:700;font-size:13px;margin-bottom:8px}
+.mod{border-color:var(--c1)!important;background:var(--acs)!important}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <style>
-.top{background:var(--em);color:#fff;padding:22px 0 20px}
-.top h1{font-size:clamp(32px,6vw,50px)}
-.top p{margin:6px 0 16px;max-width:62ch;opacity:.95}
-.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.rt{border-radius:12px;padding:10px 12px}
-.rt label{color:inherit;opacity:.85;font-weight:700;font-size:14px}
-.rt input{font-size:20px;font-weight:800;border:0}
-.rt .sl{margin-top:6px;font-size:13px}.rt .si{font-size:16px;font-weight:700;min-height:40px}
-.r1{background:#fff;color:#0b0b0b}.r1 input{background:#eafaf2;color:#0b0b0b}
-.r2{background:#ffd6e0;color:#0b0b0b}.r2 input{background:#fff;color:#0b0b0b}
-.r3{background:#0b0b0b;color:#fff}.r3 input{background:#222;color:#fff}
-.sample{font-size:13px;margin-top:8px;opacity:.9}
-.inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:14px}.inst button{background:#0b0b0b;color:#fff}
-@media(max-width:520px){.rt input{font-size:17px;padding:8px}.rates{gap:6px}.rt{padding:8px}}
+.bar{background:var(--nav);color:#fff}
+.bi{display:flex;align-items:center;gap:10px;height:46px}
+.bi img{border-radius:6px}
+.sub{font-size:12px;opacity:.7}
+.sp{flex:1}
+.inst{display:flex;align-items:center;gap:8px;font-size:12px}
+.inst button{background:#fff;color:var(--nav);height:28px}
+@media(max-width:600px){.sub,#instTip{display:none}}
 </style>
-<header class="top"><div class="w">
-  <h1>Flange rate calculator</h1>
-  <p>Plate rate per kg nakho — darek flange no weight ane final rate per piece tarat. ANSI #150, #300, BS 10 Table D, E, F, H, PN10, PN16 ane custom flange.</p>
-  <div class="rates">
-    <div class="rt r1"><label for="r_ss304">SS304 plate ₹/kg</label><input id="r_ss304" type="number" inputmode="decimal" min="0" step="any"><label for="s_ss304" class="sl">Scrap ₹/kg</label><input id="s_ss304" class="si" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-    <div class="rt r2"><label for="r_ss316">SS316 plate ₹/kg</label><input id="r_ss316" type="number" inputmode="decimal" min="0" step="any"><label for="s_ss316" class="sl">Scrap ₹/kg</label><input id="s_ss316" class="si" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-    <div class="rt r3"><label for="r_ms">MS plate ₹/kg</label><input id="r_ms" type="number" inputmode="decimal" min="0" step="any"><label for="s_ms" class="sl">Scrap ₹/kg</label><input id="s_ms" class="si" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-  </div>
-  <div class="inst" id="inst" hidden><button type="button" id="instBtn">Install app</button><span id="instTip"></span></div>
-  <div class="sample">Starting rates are sample values — type your own plate rates. Saved on this device.</div>
+<header class="bar"><div class="w bi">
+  <img src="icon-192.png" alt="" width="26" height="26"><h1>Flange Rate Calculator</h1><span class="sub">ANSI · BS 10 · PN · Custom</span><span class="sp"></span>
+  <div class="inst" id="inst" hidden><span id="instTip"></span><button type="button" id="instBtn">Install app</button></div>
 </div></header>
 
 <style>
-.calc{padding:22px 0 8px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
-.chips button{flex:none;background:var(--card);border:1.5px solid var(--line);min-height:40px;font-size:15px}
-.chips button[aria-pressed=true]{background:var(--blk);color:#fff;border-color:var(--blk)}
-.cg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;margin-top:14px}
-@media(max-width:820px){.cg{grid-template-columns:minmax(0,1fr)}}
-.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;padding-top:12px;padding-bottom:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:10px}}
+.left{display:grid;gap:10px}
+.rtab th{font-size:12px;font-weight:700;text-align:center;padding:0 2px 4px}
+.rtab td{padding:2px}
+.rtab td:first-child{font-size:12px;color:var(--mute);font-weight:500;width:46px}
+.rtab input{text-align:right;font-weight:600}
+.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}
+.askr{display:flex;gap:6px}.askr button{background:var(--nav);color:#fff;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.chips button{background:var(--bg);border:1px solid var(--line);height:26px;padding:0 9px;font-size:12px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--nav);color:#fff;border-color:var(--nav)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
 .form .full{grid-column:1/-1}
-.hint{font-size:13px;color:var(--mute);margin-top:3px}
-.mod{border-color:var(--em)!important;background:light-dark(#eafaf2,#0f3324)!important}
-.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink)}
-.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--em)}
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}}
-.mc{border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:2px}
-.mc .nm{font-weight:800;font-size:15px}
-.mc .pr{font-size:clamp(30px,4.4vw,42px);font-weight:800;line-height:1.05}
-.mc .sm{font-size:13px;opacity:.85}
-.mc .tot{margin-top:6px;font-weight:700}
-.m1{background:var(--em);color:#fff}.m2{background:#ffd6e0;color:#0b0b0b}.m3{background:#0b0b0b;color:#fff}
-.dim{margin-top:12px;font-size:14px;color:var(--mute)}
-.dim b{color:var(--ink)}
-.ask{margin-bottom:14px}.askr{display:flex;gap:8px}.askr button{background:var(--blk);color:#fff;flex:none}
-.raw{margin-top:16px}.raw h3{font-size:20px;margin-bottom:6px}
-#raw td,#raw th{font-size:14px;white-space:normal;padding:6px 8px}#raw td:first-child{font-weight:500;color:var(--mute)}#raw td:not(:first-child){white-space:nowrap}
-#raw tr.k td{font-weight:800;color:var(--ink)}
-#raw{table-layout:fixed}#raw th:first-child{width:34%}
-@media(max-width:520px){#raw td,#raw th{font-size:12.5px;padding:5px 3px}#raw td:not(:first-child){white-space:normal;overflow-wrap:anywhere}#raw .hint{font-size:11px}}#raw tr.f td{font-weight:800;font-size:16px;border-top:2px solid var(--ink)}
+.chk{display:flex;align-items:center;gap:6px;height:32px;margin-top:15px;font-size:12.5px;color:var(--ink)}
+.chk input{width:16px;height:16px;accent-color:var(--c1)}
+summary{cursor:pointer;font-weight:700;font-size:13px}
+.sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.note{font-size:11px;color:var(--mute);margin-top:8px}
 </style>
-<section class="calc"><div class="w">
-  <div class="ask"><label for="ask">Flange lakho — jem ke: 2" #150 · 1.5" table f 12mm · dn50 pn16 · 3" 300# blind</label>
-    <div class="askr"><input id="ask" type="text" autocomplete="off" placeholder='2" #150'><button type="button" id="askGo">Show</button></div><div class="hint" id="askMsg"></div></div>
-  <div class="chips" id="chips" role="group" aria-label="Flange standard"></div>
-  <div class="cg">
+<main class="w grid">
+<aside class="left">
+  <div class="pan">
+    <div class="pt">Rates ₹ per kg</div>
+    <table class="rtab"><thead><tr><th></th><th class="c1">SS304</th><th class="c2">SS316</th><th class="c3">MS</th></tr></thead>
+    <tbody>
+      <tr><td>Plate</td><td><input id="r_ss304" type="number" inputmode="decimal" min="0" step="any" aria-label="SS304 plate rate"></td><td><input id="r_ss316" type="number" inputmode="decimal" min="0" step="any" aria-label="SS316 plate rate"></td><td><input id="r_ms" type="number" inputmode="decimal" min="0" step="any" aria-label="MS plate rate"></td></tr>
+      <tr><td>Scrap</td><td><input id="s_ss304" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="SS304 scrap rate"></td><td><input id="s_ss316" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="SS316 scrap rate"></td><td><input id="s_ms" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="MS scrap rate"></td></tr>
+    </tbody></table>
+    <div class="hint">Starting plate rates are samples — type your own. Saved on this device.</div>
+  </div>
+
+  <div class="pan">
+    <label for="ask">Flange lakho — 2" #150 · 1.5" table f 12mm · dn50 pn16 · 3" 300# blind</label>
+    <div class="askr"><input id="ask" type="text" autocomplete="off" placeholder='2" #150'><button type="button" id="askGo">Show</button></div>
+    <div class="hint" id="askMsg"></div>
+    <div class="chips" id="chips" role="group" aria-label="Flange standard"></div>
     <div class="form" id="form">
       <div class="full" id="szWrap"><label for="size">Size</label><select id="size"></select></div>
       <div class="full" id="cuWrap" hidden>
@@ -111,69 +105,90 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;
       <div><label for="thk">Thickness (mm)</label><input id="thk" type="number" inputmode="decimal" step="any"><div class="hint" id="thkHint"></div></div>
       <div id="boreWrap"><label for="bore">Bore / ID (mm)</label><input id="bore" type="number" inputmode="decimal" step="any"><div class="hint" id="boreHint"></div></div>
       <div><label for="qty">Qty (nos)</label><input id="qty" type="number" inputmode="numeric" min="1" step="1"></div>
-      <div><label class="chk"><input type="checkbox" id="blind"> Blind flange (no bore)</label></div>
-    </div>
-    <div>
-      <div class="res" id="res"></div>
-      <div class="dim" id="dim"></div>
-      <div class="raw"><h3>Raw material calculation</h3><div class="scroll"><table id="raw"></table></div></div>
+      <div><label class="chk"><input type="checkbox" id="blind"> Blind flange</label></div>
     </div>
   </div>
-</div></section>
 
-<style>
-.set{padding:10px 0}
-details{background:var(--card);border-radius:12px;padding:4px 14px}
-summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
-.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:4px 0 14px}
-.note{font-size:13px;color:var(--mute);padding-bottom:12px;max-width:80ch}
-</style>
-<section class="set"><div class="w">
-  <details id="det">
-    <summary>Costing settings — weight basis, labour, margin, rounding</summary>
+  <details class="pan" id="det">
+    <summary>Costing settings</summary>
     <div class="sg">
-      <div><label for="basis">Weight charged on</label><select id="basis"><option value="sq">Square plate (OD × OD)</option><option value="ci">Circle blank (OD)</option><option value="fi">Finished flange weight</option></select></div>
-      <div><label for="allow">Cutting allowance per side (mm)</label><input id="allow" type="number" inputmode="decimal" min="0" step="any"></div>
-      <div><label for="labKg">Labour / machining ₹ per kg</label><input id="labKg" type="number" inputmode="decimal" min="0" step="any"></div>
-      <div><label for="labPc">Labour / drilling ₹ per piece</label><input id="labPc" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="full" style="grid-column:1/-1"><label for="basis">Weight charged on</label><select id="basis"><option value="sq">Square plate (OD × OD)</option><option value="ci">Circle blank (OD)</option><option value="fi">Finished flange weight</option></select></div>
+      <div><label for="allow">Cutting allowance / side (mm)</label><input id="allow" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label for="mar">Profit margin %</label><input id="mar" type="number" inputmode="decimal" min="0" step="any"></div>
-      <div><label for="rnd">Rounding of final rate</label><select id="rnd"><option value="up">Round UP to 10</option><option value="near">Nearest 10</option><option value="no">No rounding</option></select></div>
+      <div><label for="labKg">Labour ₹ per kg</label><input id="labKg" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="labPc">Labour ₹ per piece</label><input id="labPc" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div style="grid-column:1/-1"><label for="rnd">Rounding of final rate</label><select id="rnd"><option value="up">Round UP to 10</option><option value="near">Nearest 10</option><option value="no">No rounding</option></select></div>
     </div>
-    <div class="note">Final rate = charged weight × plate rate + labour per kg × charged weight + labour per piece − scrap value (scrap kg = charged weight − finished weight, × that material's scrap rate typed at the top), then margin %, then rounding. Density: MS 7.85, SS304 7.93, SS316 7.98 g/cc.</div>
+    <div class="note">Final rate = raw weight × plate rate − scrap kg × scrap rate + labour, then margin %, then rounding. Scrap kg = raw weight − finished weight. Density: MS 7.85, SS304 7.93, SS316 7.98 g/cm³.</div>
   </details>
-</div></section>
+</aside>
 
 <style>
-.list{padding:18px 0 40px}
-.lh{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:10px}
-.lh h2{font-size:clamp(24px,3.6vw,34px)}
-.lc{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-.lc .f{width:150px}
-.b1{background:var(--em);color:#fff}.b2{background:var(--card);border:1.5px solid var(--line)}
-table{border-collapse:collapse;width:100%}
-th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-size:13px;color:var(--mute);font-weight:700;position:sticky;top:0;background:var(--bg)}
-th:first-child,td:first-child{text-align:left;font-weight:700}
-td input{width:84px;min-height:38px;padding:6px 8px;text-align:right}
-td.p{font-weight:800}
-td.p1{color:var(--emd)}
-.msg{font-size:14px;color:var(--emd);min-height:20px}
-@media(max-width:600px){td input{width:110px}.stack tr{border-bottom:2px solid var(--line)}.stack td:first-child{font-size:17px;padding-inline-start:0}.stack td:first-child::before{display:none}}
-.foot{font-size:13px;color:var(--mute);margin-top:14px;max-width:85ch}
+.right{display:grid;gap:10px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mc{background:var(--pan);border:1px solid var(--line);border-top:3px solid;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column}
+.mc .nm{font-weight:700;font-size:12px}
+.mc .pr{font-size:22px;font-weight:700;line-height:1.2}
+.mc .sm{font-size:11px;color:var(--mute)}
+.mc .tot{font-size:12px;font-weight:600;margin-top:2px}
+.m1{border-top-color:var(--c1)}.m1 .nm{color:var(--c1)}
+.m2{border-top-color:var(--c2)}.m2 .nm{color:var(--c2)}
+.m3{border-top-color:var(--c3)}.m3 .nm{color:var(--c3)}
+@media(max-width:600px){.res{gap:6px}.mc{padding:6px 8px}.mc .pr{font-size:17px}.mc .sm{font-size:10.5px}}
+.dim{font-size:12px;color:var(--mute);padding:0 2px}
+.dim b{color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px;align-items:start}
+@media(max-width:1180px){.two{grid-template-columns:minmax(0,1fr)}}
+#raw{table-layout:fixed}
+#raw th,#raw td{font-size:12.5px;padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+#raw th{font-size:11.5px;color:var(--mute);font-weight:600}
+#raw th:first-child{width:40%}
+#raw td:first-child,#raw th:first-child{text-align:left;color:var(--mute)}
+#raw td[colspan]{text-align:left;color:var(--ink);font-size:12px}
+#raw tr.k td{font-weight:600;color:var(--ink)}
+#raw tr.f td{font-weight:700;font-size:14px;color:var(--ink);border-top:2px solid var(--ink);border-bottom:0}
+#raw .hint{font-size:10.5px}
+@media(max-width:600px){#raw th,#raw td{font-size:11.5px;padding:4px 3px}#raw td:not(:first-child){overflow-wrap:anywhere}}
+.lh{display:flex;flex-wrap:wrap;gap:8px;align-items:end;justify-content:space-between;margin-bottom:6px}
+.lh .pt{margin:0}
+.lc{display:flex;gap:6px;align-items:end}
+.lc .f{width:120px}
+.lc button{height:30px;font-size:12px}
+.b1{background:var(--c1);color:#fff}.b2{background:var(--bg);border:1px solid var(--line)}
+.lt th,.lt td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:12.5px}
+.lt th{font-size:11.5px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--pan)}
+.lt th:first-child,.lt td:first-child{text-align:left;font-weight:600}
+.lt td input{width:58px;height:26px;padding:2px 6px;text-align:right;font-size:12.5px}
+.lt td.p{font-weight:700}.lt td.p1{color:var(--c1)}
+.lt tbody tr:hover{background:var(--bg)}
+.msg{font-size:12px;color:var(--c1);min-height:0}
+@media(max-width:600px){.lt th:nth-child(2),.lt td:nth-child(2),.lt th:nth-child(4),.lt td:nth-child(4),.lt th:nth-child(5),.lt td:nth-child(5),.lt th:nth-child(6),.lt td:nth-child(6){display:none}.lt th,.lt td{padding:3px 4px;font-size:12px}.lc .f{width:96px}}
+.foot{font-size:11px;color:var(--mute);padding:0 2px}
+@media(max-width:880px){.grid{display:flex;flex-direction:column;align-items:stretch}.left,.right{display:contents}
+.left>.pan:first-child{order:1}.left>.pan:nth-child(2){order:2}.res{order:3}.dim{order:4}.two{order:5}#det{order:6}.foot{order:7}
+.rtab+.hint,.left>.pan:nth-child(2)>label{display:none}}
 </style>
-<section class="list"><div class="w">
-  <div class="lh">
-    <h2 id="lt">Rate list</h2>
-    <div class="lc">
-      <div class="f"><label for="allThk">Same thickness for all (mm)</label><input id="allThk" type="number" inputmode="decimal" step="any" placeholder="Standard"></div>
-      <button class="b2" id="reset" type="button">Reset thickness</button>
-      <button class="b1" id="copy" type="button">Copy rate list</button>
+<section class="right">
+  <div class="res" id="res"></div>
+  <div class="dim" id="dim"></div>
+  <div class="two">
+    <div class="pan raw"><div class="pt">Raw material calculation</div><div class="scroll"><table id="raw"></table></div></div>
+    <div class="pan">
+      <div class="lh">
+        <div class="pt" id="lt">Rate list</div>
+        <div class="lc">
+          <div class="f"><label for="allThk">Same thk for all (mm)</label><input id="allThk" type="number" inputmode="decimal" step="any" placeholder="Standard"></div>
+          <button class="b2" id="reset" type="button">Reset thk</button>
+          <button class="b1" id="copy" type="button">Copy list</button>
+        </div>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div id="lw" class="scroll"><table class="lt"><thead><tr><th>Size</th><th>OD</th><th>Thk</th><th>PCD</th><th>Holes</th><th>Wt kg*</th><th>SS304 ₹</th><th>SS316 ₹</th><th>MS ₹</th></tr></thead><tbody id="tb"></tbody></table></div>
     </div>
   </div>
-  <div class="msg" id="msg" aria-live="polite"></div>
-  <div id="lw" class="scroll"><table class="stack"><thead><tr><th>Size</th><th>OD</th><th>Thk mm</th><th>PCD</th><th>Holes</th><th>Wt kg*</th><th>SS304 ₹</th><th>SS316 ₹</th><th>MS ₹</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="foot">* Charged weight for SS304 (as per weight basis in settings). Green thickness = changed from standard. Dimensions: ASME B16.5 (minimum flange thickness), BS 10 plate flange, EN 1092-1 type 01 plate flange. Bore = pipe OD + 1 mm by default (slip-on). Check against your drawing before quoting.</div>
-</div></section>
+  <div class="foot">* Raw weight for SS304 (as per weight basis in settings). Green thickness = changed from standard. Dimensions: ASME B16.5 (minimum flange thickness), BS 10 plate flange, EN 1092-1 type 01 plate flange. Bore = pipe OD + 1 mm by default (slip-on). Check against your drawing before quoting.</div>
+</section>
+</main>
 
 <script>
 {
@@ -379,7 +394,7 @@ function askGo(){
   if(r.thk!=null)S.thk[std+'|'+i]=r.thk;
   save();setupStd();
   $('askMsg').textContent=`${rows[i].sz} ${D[std].name}${r.blind?' blind':''}${r.thk!=null?' · thk '+r.thk+' mm':''} — niche raw material calculation joyo.`;
-  document.querySelector('.raw').scrollIntoView({behavior:'smooth',block:'start'});
+  if(innerWidth<880)document.querySelector('.raw').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('askGo').addEventListener('click',askGo);
 $('ask').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askGo()}});

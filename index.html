@@ -42,6 +42,7 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;
 .rt{border-radius:12px;padding:10px 12px}
 .rt label{color:inherit;opacity:.85;font-weight:700;font-size:14px}
 .rt input{font-size:20px;font-weight:800;border:0}
+.rt .sl{margin-top:6px;font-size:13px}.rt .si{font-size:16px;font-weight:700;min-height:40px}
 .r1{background:#fff;color:#0b0b0b}.r1 input{background:#eafaf2;color:#0b0b0b}
 .r2{background:#ffd6e0;color:#0b0b0b}.r2 input{background:#fff;color:#0b0b0b}
 .r3{background:#0b0b0b;color:#fff}.r3 input{background:#222;color:#fff}
@@ -53,9 +54,9 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;
   <h1>Flange rate calculator</h1>
   <p>Plate rate per kg nakho — darek flange no weight ane final rate per piece tarat. ANSI #150, #300, BS 10 Table D, E, F, H, PN10, PN16 ane custom flange.</p>
   <div class="rates">
-    <div class="rt r1"><label for="r_ss304">SS304 ₹/kg</label><input id="r_ss304" type="number" inputmode="decimal" min="0" step="any"></div>
-    <div class="rt r2"><label for="r_ss316">SS316 ₹/kg</label><input id="r_ss316" type="number" inputmode="decimal" min="0" step="any"></div>
-    <div class="rt r3"><label for="r_ms">MS ₹/kg</label><input id="r_ms" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div class="rt r1"><label for="r_ss304">SS304 plate ₹/kg</label><input id="r_ss304" type="number" inputmode="decimal" min="0" step="any"><label for="s_ss304" class="sl">Scrap ₹/kg</label><input id="s_ss304" class="si" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+    <div class="rt r2"><label for="r_ss316">SS316 plate ₹/kg</label><input id="r_ss316" type="number" inputmode="decimal" min="0" step="any"><label for="s_ss316" class="sl">Scrap ₹/kg</label><input id="s_ss316" class="si" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+    <div class="rt r3"><label for="r_ms">MS plate ₹/kg</label><input id="r_ms" type="number" inputmode="decimal" min="0" step="any"><label for="s_ms" class="sl">Scrap ₹/kg</label><input id="s_ms" class="si" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
   </div>
   <div class="inst" id="inst" hidden><button type="button" id="instBtn">Install app</button><span id="instTip"></span></div>
   <div class="sample">Starting rates are sample values — type your own plate rates. Saved on this device.</div>
@@ -87,7 +88,9 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;
 .ask{margin-bottom:14px}.askr{display:flex;gap:8px}.askr button{background:var(--blk);color:#fff;flex:none}
 .raw{margin-top:16px}.raw h3{font-size:20px;margin-bottom:6px}
 #raw td,#raw th{font-size:14px;white-space:normal;padding:6px 8px}#raw td:first-child{font-weight:500;color:var(--mute)}#raw td:not(:first-child){white-space:nowrap}
-#raw tr.k td{font-weight:800;color:var(--ink)}#raw tr.f td{font-weight:800;font-size:16px;border-top:2px solid var(--ink)}
+#raw tr.k td{font-weight:800;color:var(--ink)}
+#raw{table-layout:fixed}#raw th:first-child{width:34%}
+@media(max-width:520px){#raw td,#raw th{font-size:12.5px;padding:5px 3px}#raw td:not(:first-child){white-space:normal;overflow-wrap:anywhere}#raw .hint{font-size:11px}}#raw tr.f td{font-weight:800;font-size:16px;border-top:2px solid var(--ink)}
 </style>
 <section class="calc"><div class="w">
   <div class="ask"><label for="ask">Flange lakho — jem ke: 2" #150 · 1.5" table f 12mm · dn50 pn16 · 3" 300# blind</label>
@@ -133,11 +136,10 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
       <div><label for="allow">Cutting allowance per side (mm)</label><input id="allow" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label for="labKg">Labour / machining ₹ per kg</label><input id="labKg" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label for="labPc">Labour / drilling ₹ per piece</label><input id="labPc" type="number" inputmode="decimal" min="0" step="any"></div>
-      <div><label for="scrap">Scrap credit ₹ per kg</label><input id="scrap" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label for="mar">Profit margin %</label><input id="mar" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label for="rnd">Rounding of final rate</label><select id="rnd"><option value="up">Round UP to 10</option><option value="near">Nearest 10</option><option value="no">No rounding</option></select></div>
     </div>
-    <div class="note">Final rate = charged weight × plate rate + labour per kg × charged weight + labour per piece − scrap credit (charged weight − finished weight) × scrap rate, then margin %, then rounding. Density: MS 7.85, SS304 7.93, SS316 7.98 g/cc.</div>
+    <div class="note">Final rate = charged weight × plate rate + labour per kg × charged weight + labour per piece − scrap value (scrap kg = charged weight − finished weight, × that material's scrap rate typed at the top), then margin %, then rounding. Density: MS 7.85, SS304 7.93, SS316 7.98 g/cc.</div>
   </details>
 </div></section>
 
@@ -198,9 +200,11 @@ pn16:{name:'PN16',rows:pn([...pOD,405,460],[...pPCD,355,410],[4,4,4,4,4,4,4,8,8,
 cu:{name:'Custom',rows:[]}
 };
 const MAT=[['ss304','SS304',7.93,'m1'],['ss316','SS316',7.98,'m2'],['ms','MS',7.85,'m3']];
-const DEF={r:{ss304:240,ss316:340,ms:70},basis:'sq',allow:0,labKg:0,labPc:0,scrap:0,mar:0,rnd:'up',std:'a150',size:2,qty:1,blind:false,allThk:'',thk:{},bore:{},cu:{od:150,id:61,t:12,pcd:115,n:4,h:18}};
+const DEF={r:{ss304:240,ss316:340,ms:70},sr:{ss304:'',ss316:'',ms:''},basis:'sq',allow:0,labKg:0,labPc:0,scrap:0,mar:0,rnd:'up',std:'a150',size:2,qty:1,blind:false,allThk:'',thk:{},bore:{},cu:{od:150,id:61,t:12,pcd:115,n:4,h:18}};
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('flrate1')||'{}'))}catch(e){S=structuredClone(DEF)}
+if(!S.sr)S.sr={ss304:'',ss316:'',ms:''};if(num0(S.scrap)){for(const k in S.sr)if(S.sr[k]==='')S.sr[k]=S.scrap;S.scrap=0}
+function num0(v){const n=parseFloat(v);return isFinite(n)?n:0}
 const save=()=>{try{localStorage.setItem('flrate1',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
@@ -225,7 +229,7 @@ function price(d,m){
   const gw=A*d.t*den*1e-6,fw=fin*d.t*den*1e-6;
   const base={gw,fw,A,ob,fin,den,rate:num(rate)};
   if(rate===''||rate==null||!d.od||!d.t)return Object.assign(base,{sell:null});
-  const mat=gw*num(rate),lk=gw*num(S.labKg),lp=num(S.labPc),sc=S.basis!=='fi'?(gw-fw)*num(S.scrap):0;
+  const mat=gw*num(rate),lk=gw*num(S.labKg),lp=num(S.labPc),sc=S.basis!=='fi'?(gw-fw)*num(S.sr[key]):0;
   const c=mat+lk+lp-sc,mg=c*num(S.mar)/100;let s=c+mg;
   s=S.rnd==='up'?Math.ceil(s/10)*10:S.rnd==='near'?Math.round(s/10)*10:Math.round(s*100)/100;
   return Object.assign(base,{mat,lk,lp,sc,c,mg,sell:s});
@@ -260,7 +264,7 @@ function fillCalcInputs(){
 function calcOut(){
   const d=dims(S.std,S.size),q=Math.max(1,num(S.qty)||1);
   $('res').innerHTML=MAT.map(m=>{const p=price(d,m);
-    return `<div class="mc ${m[3]}"><span class="nm">${m[1]}</span><span class="pr">${p.sell==null?'—':fmt(p.sell)}</span><span class="sm">per piece · ${p.gw.toFixed(2)} kg charged</span>${q>1&&p.sell!=null?`<span class="tot">${q} nos = ${fmt(p.sell*q)}</span>`:''}</div>`}).join('');
+    return `<div class="mc ${m[3]}"><span class="nm">${m[1]}</span><span class="pr">${p.sell==null?'—':fmt(p.sell)}</span><span class="sm">per piece · ${p.gw.toFixed(2)} kg raw${p.sc?` · scrap −₹${Math.round(p.sc)}`:''}</span>${q>1&&p.sell!=null?`<span class="tot">${q} nos = ${fmt(p.sell*q)}</span>`:''}</div>`}).join('');
   const f=price(d,MAT[0]);
   rawOut(d);
   $('dim').innerHTML=`<b>${esc(d.sz)}${S.std==='cu'?'':' '+D[S.std].name}</b> · OD ${d.od} · Bore ${d.id} · Thk <b>${d.t}</b> · PCD ${d.pcd} · ${d.n} holes × ${d.h} mm · finished wt (SS304) ${f.fw.toFixed(2)} kg`;
@@ -282,8 +286,9 @@ function updRow(i){
 const refreshAll=()=>{calcOut();buildList()};
 
 /* rate + settings inputs */
+for(const m of MAT){const sl=$('s_'+m[0]);sl.value=S.sr[m[0]];sl.addEventListener('input',()=>{S.sr[m[0]]=sl.value;save();refreshAll()})}
 for(const m of MAT){const el=$('r_'+m[0]);el.value=S.r[m[0]];el.addEventListener('input',()=>{S.r[m[0]]=el.value;save();refreshAll()})}
-for(const k of ['basis','allow','labKg','labPc','scrap','mar','rnd']){const el=$(k);el.value=S[k];el.addEventListener('input',()=>{S[k]=el.value;save();refreshAll()})}
+for(const k of ['basis','allow','labKg','labPc','mar','rnd']){const el=$(k);el.value=S[k];el.addEventListener('input',()=>{S[k]=el.value;save();refreshAll()})}
 $('size').addEventListener('change',()=>{S.size=+$('size').value;save();fillCalcInputs()});
 $('qty').value=S.qty;$('qty').addEventListener('input',()=>{S.qty=$('qty').value;save();calcOut()});
 $('thk').addEventListener('input',()=>{
@@ -318,7 +323,7 @@ function rawOut(d){
   const area=S.basis==='sq'?`${ob} × ${ob} = ${Math.round(P[0].A).toLocaleString('en-IN')} mm²`:`${Math.round(P[0].A).toLocaleString('en-IN')} mm²`;
   const vol=P[0].A*d.t/1000;
   const has=P[0].sell!=null||P[1].sell!=null||P[2].sell!=null;
-  const row=(lab,f,cls='')=>`<tr class="${cls}"><td>${lab}</td>${P.map(f).map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  const row=(lab,f,cls='')=>`<tr class="${cls}"><td>${lab}</td>${P.map((p,j)=>f(p,j)).map(x=>`<td>${x}</td>`).join('')}</tr>`;
   let h=`<thead><tr><th>Step</th>${MAT.map(m=>`<th>${m[1]}</th>`).join('')}</tr></thead><tbody>`;
   h+=`<tr><td colspan="4">${esc(blank)}${a?` (OD ${d.od} + ${a} mm allowance each side)`:''}</td></tr>`;
   h+=`<tr><td colspan="4">Area ${area} · Volume ${Math.round(P[0].A).toLocaleString('en-IN')} × ${d.t} = ${vol.toFixed(1)} cm³</td></tr>`;
@@ -327,11 +332,12 @@ function rawOut(d){
   h+=row('Finished weight',p=>k(p.fw));
   if(S.basis!=='fi')h+=row('Scrap (cut-out, bore, holes)',p=>k(p.gw-p.fw));
   h+=row('Plate rate ₹/kg',p=>R(p.rate));
+  if(S.basis!=='fi')h+=row('Scrap rate ₹/kg',(p,j)=>R(num(S.sr[MAT[j][0]])));
   if(has){
     h+=row('Material cost (wt × rate)',p=>R(p.mat==null?null:Math.round(p.mat*100)/100),'k');
     if(num(S.labKg))h+=row(`Labour ${S.labKg} ₹/kg × wt`,p=>R(p.lk==null?null:Math.round(p.lk*100)/100));
     if(num(S.labPc))h+=row('Labour per piece',p=>R(p.lp));
-    if(num(S.scrap)&&S.basis!=='fi')h+=row(`Less scrap ${S.scrap} ₹/kg`,p=>p.sc==null?'—':'− '+R(Math.round(p.sc*100)/100));
+    if(S.basis!=='fi'&&MAT.some(m=>num(S.sr[m[0]])))h+=row('Less scrap value (scrap kg × scrap rate)',(p,j)=>p.sc==null?'—':`− ${R(Math.round(p.sc*100)/100)}<div class="hint">${(p.gw-p.fw).toFixed(3)} × ₹${num(S.sr[MAT[j][0]])}</div>`,'k');
     h+=row('Cost',p=>R(p.c==null?null:Math.round(p.c*100)/100));
     if(num(S.mar))h+=row(`Margin ${S.mar}%`,p=>R(p.mg==null?null:Math.round(p.mg*100)/100));
     h+=row(S.rnd==='up'?'Final rate (rounded up to 10)':S.rnd==='near'?'Final rate (nearest 10)':'Final rate',p=>R(p.sell),'f');

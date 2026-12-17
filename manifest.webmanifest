@@ -1,10 +1,10 @@
 {
- "id": "./",
+ "id": "/gh-flange/",
  "name": "Flange Rate Calculator",
  "short_name": "Flange Rate",
  "description": "Plate rate per kg to final flange rate: ANSI #150/#300, BS10 Table D/E/F/H, PN10/PN16 and custom. Works offline.",
- "start_url": "./",
- "scope": "./",
+ "start_url": "/gh-flange/",
+ "scope": "/gh-flange/",
  "display": "standalone",
  "orientation": "any",
  "background_color": "#00a86b",
